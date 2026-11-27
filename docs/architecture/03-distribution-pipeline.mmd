@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph DESKTOP["Desktop artifacts"]
+    A["Windows exe + zip<br/>CI workflow"] -->|upload| G["GitHub Releases"]
+    D["Linux AppImage<br/>CI workflow"] -->|upload| G
+    F["macOS DMG<br/>dist:mac:public"] -->|manual upload| G
+  end
+  subgraph PKGS["Package releases"]
+    N["npm-publish.yml"] -->|OIDC| NP["npm 1.0.1"]
+    NP -->|then dispatch| PY["PyPI 1.0.1"]
+  end
+  G -->|manifest| S["Scoop live"]
+  G -->|PR #475989| W["winget pending"]
+  G -->|draft| T["Store on hold"]

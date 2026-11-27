@@ -1,5 +1,11 @@
 # Microsoft Store listing — LV24 WiFi Explorer
 
+> **Scope: Microsoft Store only.** This is the Partner Center copy deck for the
+> Windows Store path. winget, Scoop, Chocolatey, AppImageHub and the container
+> image are tracked in [`DISTRIBUTION.md`](DISTRIBUTION.md); the signing and
+> MSIX-vs-MSI decision is in
+> [`DISTRIBUTION-MICROSOFT-STORE.md`](DISTRIBUTION-MICROSOFT-STORE.md).
+
 Copy deck for Partner Center → Store listing. Product: Win32 MSI/EXE (NSIS),
 publisher `Pavel Aliakseyeu`, category Utilities + tools.
 

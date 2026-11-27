@@ -1,0 +1,7 @@
+flowchart LR
+  R["Renderer<br/>scan:start, interval"] -->|"preload IPC"| M["Electron main<br/>providers + security"]
+  M -->|"spawn, JSON Lines"| S["ScanCore.app<br/>CoreWLAN + Location"]
+  M -->|"no helper"| F["Demo fixtures"]
+  M -->|"webContents.send"| V["Renderer: ingest<br/>OUI + view model"]
+  S -->|"scan:snapshot"| V
+  F -->|"fixtures, demo: true"| V

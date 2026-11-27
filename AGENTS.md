@@ -1,3 +1,43 @@
+# Agent entry — LV24 WiFi Explorer
+
+## Start here
+
+1. [README.md](README.md) — product, version/channel matrix, quick starts.
+2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — processes, IPC, fallbacks, distribution.
+3. [docs/README.md](docs/README.md) — full document map (audits are historical).
+4. Code entry points: `packages/desktop/src/main.ts`, `packages/backend/src`,
+   `packages/core/src`, `packages/mcp/src`, `native/ScanCore/Sources`.
+
+Commands (verified in `package.json` / `docs/FLUTTER.md`):
+
+```bash
+yarn install
+yarn dev                                  # Vite + Electron
+yarn typecheck && yarn lint && yarn test
+yarn check:boundaries                     # FSD layer/deep-import gate
+yarn build:scancore                       # macOS Swift helper
+yarn dist:mac | yarn dist:win | yarn dist:linux
+cd flutter && flutter pub get
+```
+
+Invariants (never break):
+
+- **No telemetry and no cloud upload.** Scan data stays in process memory; exports are explicit.
+- **Provider fallbacks stay honest and labelled** (tiers A–F). Never fabricate SSID/BSSID,
+  channel width, noise, IEs or vendor; missing data is `unknown`.
+- **The MCP server is read-only** and imports only `@lv24/wifi-backend` + `@lv24/wifi-core`.
+- **Layers are one-way** (`shared → entities → features → widgets → pages → app`); cross-slice
+  imports go through the slice `index.ts`.
+- **License boundary:** current source is Apache-2.0; artifacts published before the relicense
+  stay MIT.
+
+Brain: `brain open lv24-wifi-explorer` (project id `lv24-wifi-explorer`). Record durable
+findings with `brain note` / `brain decision`; do not store secrets.
+
+---
+
+## Universal policy (all projects)
+
 <!-- UNIVERSAL-AGENT-POLICY v1.3 | normative for behavior/style/orchestration; product AGENTS.md below/nearby wins for domain -->
 
 # §0 UNIVERSAL — как работает агент (обязательно, все проекты)
@@ -28,5 +68,5 @@ HARD RULES (never): лишние чтения; весь репо в контек
 
 - **Что:** десктопный сканер Wi-Fi (Electron + Vite + React 19 + MUI) + мобильный Flutter (`flutter/`) + нативное ядро `native/ScanCore`.
 - **Стек:** TypeScript, Electron, FSD (`packages/web/src/features|widgets|pages|shared`), `packages/core` (domain), `packages/backend` (providers), `packages/cli`, Flutter/Dart, Vite.
-- **SoT:** `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/PARITY-GAP.md`, `docs/PERMISSIONS.md`.
+- **SoT:** `docs/ARCHITECTURE.md`, `docs/README.md`, `docs/PARITY-GAP.md`, `docs/PERMISSIONS.md`.
 - **Команды:** `yarn typecheck && yarn lint && yarn format:check && yarn test`; dist: `yarn dist:mac` / `yarn dist:win`; ScanCore: `yarn build:scancore`.

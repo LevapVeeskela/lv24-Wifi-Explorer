@@ -2,43 +2,59 @@
 
 > Cross-platform Wi-Fi scanner for humans and AI agents. Live CoreWLAN scans on
 > macOS, NetworkManager on Linux, `netsh` on Windows, deterministic demo
-> fixtures everywhere. Apache-2.0 packages, a CLI and a stdio MCP server share one
-> domain model.
+> fixtures everywhere. Apache-2.0 source; a CLI and a stdio MCP server share one
+> domain model with the Electron and Flutter clients.
 
 Repository: https://github.com/LevapVeeskela/lv24-Wifi-Explorer
 Releases: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/releases
-License: Apache-2.0 (current source; npm 1.0.1 and v1.1.0 binaries were published under MIT); optional MUI X Pro in the desktop UI.
+Architecture: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/ARCHITECTURE.md
+Docs index: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/README.md
+License: Apache-2.0 for current source. npm/PyPI `1.0.1` and the `v1.1.0`
+desktop binaries were published under MIT and stay MIT. Optional MUI X Pro in
+the desktop UI (build-time key, not part of the source license).
+
+## Status (2026-11-27)
+
+- Source / Electron desktop: **1.1.0** (`package.json`, tag `v1.1.0`).
+- Flutter client: **1.1.0+6** (`flutter/pubspec.yaml`).
+- npm packages and PyPI launcher: **1.0.1** (registry not probed here).
+- Windows NSIS + portable ZIP: **1.1.0**; Linux AppImage: **1.1.0**
+  (not hardware-verified).
+- macOS DMG: **1.0.0 arm64**, signed but not notarized.
+- Scoop: live at 1.1.0 (bucket not probed). winget: PR #475989 pending.
+- Microsoft Store: on hold (no free trusted Authenticode certificate).
 
 ## Packages (npm 1.0.1)
 
 - `@lv24/wifi-core` — domain, IE decoding, filters, issues, utilization
 - `@lv24/wifi-backend` — scan providers: `macos-scancore`, `linux-nmcli`, `windows-netsh`, `demo`
 - `@lv24/wifi-cli` — `lv24-wifi` CLI
-- `@lv24/wifi-mcp` — MCP stdio server with six Wi-Fi tools
+- `@lv24/wifi-mcp` — MCP stdio server with six read-only Wi-Fi tools
 
 ## Install
 
 ```bash
 npm i -g @lv24/wifi-cli
 npx -y @lv24/wifi-mcp
+pip install lv24-wifi-explorer   # thin launcher; Node.js 20+ still required
 ```
 
-macOS desktop app: download `LV24-WiFi-Explorer-1.0.0-arm64-public.dmg` from
-the v1.0.0 release (the macOS artifact is not rebuilt for every desktop patch).
+macOS desktop: download `LV24-WiFi-Explorer-1.0.0-arm64-public.dmg` from the
+v1.0.0 release (the macOS artifact is not rebuilt for every desktop patch).
 Windows/Linux installers live on the latest release. Public builds are
-watermarked (no MUI key) and not notarized; first launch needs right-click →
-Open. Grant Location once to `ScanCore` for real SSID/BSSID.
+watermarked (no MUI key); the DMG is not notarized, so first launch needs
+right-click → Open. Grant Location once to `ScanCore` for real SSID/BSSID.
 
 ## MCP server
 
-Command: `npx -y @lv24/wifi-mcp` (stdio). Tools:
+Command: `npx -y @lv24/wifi-mcp` (stdio, read-only). Tools:
 
 - `wifi_providers` — available providers and capability gaps
 - `wifi_scan` — active scan; args `provider?`, `ssid?`, `includeHidden?`, `intervalMs?`, `timeoutMs?`, `limit?`, `fields?`
 - `wifi_network` — one BSS by `bssid`; `refresh?`
 - `wifi_summary` — counts by band/security/vendor, busiest channels, strongest/weakest
 - `wifi_channels` — per-channel utilization + beacon-overhead estimate (`estimate: true`)
-- `wifi_issues` — heuristic flags (`lowSignal`, `lowSnr`, `weakSecurity`, `hiddenSsid`, `overlap24`, `crowdedChannel`, `dfs`, ...)
+- `wifi_issues` — heuristics (`lowSignal`, `lowSnr`, `weakSecurity`, `hiddenSsid`, `overlap24`, `crowdedChannel`, `dfs`, ...)
 
 Results are cached for 30 s; pass `refresh: true` to rescan. Concurrent calls
 are serialized. Demo fixtures: `{"provider": "demo"}`.
@@ -73,6 +89,16 @@ lv24-wifi scan --provider demo --format json
 lv24-wifi scan --ssid "Cafe" --format table
 ```
 
+## Architecture in one paragraph
+
+Renderer (React/MUI) calls Electron main through the context-isolated preload
+bridge; main owns provider lifecycle and spawns `ScanCore.app`, which speaks
+JSON Lines over stdout or a loopback UDS/TCP with token auth. Snapshots return
+through `webContents.send`; the renderer resolves OUI and builds the view model.
+Tiers A–F keep degraded states honest: full, cached, connected-only,
+location-denied (redacted), demo fixtures, manual import. The CLI and MCP server
+reuse `wifi-backend` + `wifi-core` without the renderer.
+
 ## Data honesty
 
 - macOS: real SSID/BSSID/channel width/PHY/IEs with Location permission.
@@ -85,10 +111,19 @@ lv24-wifi scan --ssid "Cafe" --format table
 
 ## Docs
 
-- MCP setup and caveats: docs/MCP.md
-- Architecture: docs/ARCHITECTURE.md
-- Packages: docs/PACKAGES.md
-- Product spec: docs/SPEC.md
-- Permissions: docs/PERMISSIONS.md
-- Parity gaps: docs/PARITY-GAP.md
-- Release/signing: docs/RELEASE.md
+- Architecture: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/ARCHITECTURE.md
+- All docs (audits marked historical): https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/README.md
+- MCP setup and caveats: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/MCP.md
+- Packages and publishing: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/PACKAGES.md
+- Distribution channels: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/DISTRIBUTION.md
+- Product spec: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/SPEC.md
+- Permissions: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/PERMISSIONS.md
+- Parity gaps: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/PARITY-GAP.md
+- Release/signing: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/docs/RELEASE.md
+- Agent entry: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/blob/master/AGENTS.md
+
+## Optional
+
+- Releases: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/releases
+- Container image: https://github.com/LevapVeeskela/lv24-Wifi-Explorer/pkgs/container/lv24-wifi-explorer
+- PyPI: https://pypi.org/project/lv24-wifi-explorer/

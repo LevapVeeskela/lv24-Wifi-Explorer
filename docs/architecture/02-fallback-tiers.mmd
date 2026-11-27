@@ -1,0 +1,8 @@
+flowchart TD
+  Q{"Can ScanCore deliver?"}
+  Q -->|"yes"| A["A Full fields"]
+  Q -->|"throttled"| B["B Cached, stale flag"]
+  Q -->|"scan failed"| C["C Connected only"]
+  Q -->|"TCC denied"| D["D SSID redacted"]
+  Q -->|"helper unusable"| E["E Demo fixtures"]
+  Q -->|"no live source"| F["F Manual import, future"]

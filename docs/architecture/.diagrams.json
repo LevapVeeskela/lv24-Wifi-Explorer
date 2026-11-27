@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "diagrams": {
+    "process-and-ipc": {
+      "index": "01",
+      "title": "Process and IPC",
+      "slug": "process-and-ipc",
+      "hash": "37c8ffd2443529de",
+      "updatedAt": "2026-11-27",
+      "png": true,
+      "svg": true
+    },
+    "fallback-tiers": {
+      "index": "02",
+      "title": "Fallback tiers",
+      "slug": "fallback-tiers",
+      "hash": "f38c23d1a9e6288e",
+      "updatedAt": "2026-11-27",
+      "png": true,
+      "svg": true
+    },
+    "distribution-pipeline": {
+      "index": "03",
+      "title": "Distribution pipeline",
+      "slug": "distribution-pipeline",
+      "hash": "b296f6a3b8203b50",
+      "updatedAt": "2026-11-27",
+      "png": true,
+      "svg": true
+    }
+  }
+}
